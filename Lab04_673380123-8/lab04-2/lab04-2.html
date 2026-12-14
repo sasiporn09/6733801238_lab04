@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lab04-2 jQuery</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background-color: white;
+            color: #0f172a;
+            margin: 0;
+            padding: 36px 16px;
+            min-height: 100vh;
+            transition: background-color 0.25s ease;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(6px);
+            border-radius: 16px;
+            padding: 28px 32px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        h1 {
+            margin: 0 0 20px;
+            font-size: 1.8rem;
+            color: #0f172a;
+        }
+
+        h3 {
+            margin: 0 0 12px;
+            font-size: 1.15rem;
+            color: #0f172a;
+        }
+
+        hr {
+            border: 0;
+            border-top: 1px solid #cbd5e1;
+            margin: 22px 0;
+        }
+
+        input[type="text"] {
+            padding: 7px 10px;
+            border: 1px solid #94a3b8;
+            border-radius: 7px;
+            font-size: 0.98rem;
+            background-color: #ffffff;
+            color: #0f172a;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+        }
+
+        input[type="button"] {
+            padding: 7px 14px;
+            border: 1px solid #0f766e;
+            border-radius: 7px;
+            background-color: #0f766e;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        input[type="button"]:hover {
+            background-color: #115e59;
+            transform: translateY(-1px);
+        }
+
+        input[type="button"]:active {
+            transform: translateY(0);
+        }
+
+        .operator {
+            font-weight: 700;
+            margin: 0 4px;
+        }
+
+        #guessCounter {
+            font-weight: 700;
+        }
+
+        #guessStatus {
+            margin: 8px 0 0;
+            font-weight: 600;
+            min-height: 22px;
+        }
+
+        .radio-group label {
+            margin-right: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .radio-group input[type="radio"] {
+            accent-color: #0f766e;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Lab04-2</h1>
+
+        <h3>1. Increment บวกเพิ่มทีละ 1</h3>
+        <input id="incrementBtn" type="button" value="บวก 1">
+        <input id="incrementText" type="text" value="0" style="width: 10em">
+        <hr>
+
+        <h3>2. Add numbers</h3>
+        <form id="addNumbersForm" onsubmit="return false;">
+            <input type="text" name="num1" size="3">
+            <span class="operator">+</span>
+            <input type="text" name="num2" size="3">
+            <input id="calcBtn" type="button" value="คำนวณ">
+            <input type="text" name="answer">
+        </form>
+        <hr>
+
+        <h3>3. จำนวนเฉพาะ (Prime number)?</h3>
+        <form id="isPrimeForm" onsubmit="return false;">
+            <input type="text" size="3" name="number">
+            <input id="primeBtn" type="button" value="จำนวนเฉพาะ?">
+            <input type="text" size="30" name="answer">
+        </form>
+        <hr>
+
+        <h3>4. ทายตัวเลข 0-100?</h3>
+        <form id="numberGuessForm" onsubmit="return false;">
+            <input type="text" size="3" name="number" value="0">
+            <input id="guessBtn" type="button" value="เดาเลย">
+            <p>เดาครั้งที่: <span id="guessCounter"></span></p>
+            <p id="guessStatus">status</p>
+        </form>
+        <hr>
+
+        <h3>5. Choose Background Color</h3>
+        <form id="backgroundForm" class="radio-group" onsubmit="return false;">
+            <input type="radio" name="backgroundRadio" id="white" value="white" checked><label for="white">White</label>
+            <input type="radio" name="backgroundRadio" id="teal" value="teal"><label for="teal">Teal</label>
+            <input type="radio" name="backgroundRadio" id="grey" value="grey"><label for="grey">Grey</label>
+            <input type="radio" name="backgroundRadio" id="yellow" value="yellow"><label for="yellow">Yellow</label>
+            <input type="radio" name="backgroundRadio" id="lightblue" value="lightblue"><label for="lightblue">Lightblue</label>
+        </form>
+    </div>
+
+    <script>
+        $(function () {
+            var randomNumber = Math.round(Math.random() * 100);
+            var numberOfGuess = 0;
+
+            $("#incrementBtn").on("click", function () {
+                var currentVal = parseInt($("#incrementText").val(), 10);
+                if (isNaN(currentVal)) {
+                    currentVal = 0;
+                }
+                $("#incrementText").val(currentVal + 1);
+            });
+
+            $("#calcBtn").on("click", function () {
+                var num1 = parseInt($("#addNumbersForm input[name='num1']").val(), 10) || 0;
+                var num2 = parseInt($("#addNumbersForm input[name='num2']").val(), 10) || 0;
+                $("#addNumbersForm input[name='answer']").val(num1 + num2);
+            });
+
+            $("#primeBtn").on("click", function () {
+                var myInput = parseInt($("#isPrimeForm input[name='number']").val(), 10);
+                var count = 0;
+
+                if (isNaN(myInput) || myInput <= 1) {
+                    $("#isPrimeForm input[name='answer']").val("Not Prime - ไม่ใช่จำนวนเฉพาะ");
+                    return;
+                }
+
+                for (var i = 1; i <= myInput; i++) {
+                    if (myInput % i === 0) {
+                        count++;
+                    }
+                }
+
+                if (count === 2) {
+                    $("#isPrimeForm input[name='answer']").val("Prime - จำนวนเฉพาะ");
+                } else {
+                    $("#isPrimeForm input[name='answer']").val("Not Prime - ไม่ใช่จำนวนเฉพาะ");
+                }
+            });
+
+            $("#guessBtn").on("click", function () {
+                var myGuess = parseInt($("#numberGuessForm input[name='number']").val(), 10);
+
+                if (isNaN(myGuess)) {
+                    $("#guessStatus").html("กรุณาใส่ตัวเลข");
+                    return;
+                }
+
+                numberOfGuess++;
+                $("#guessCounter").text(numberOfGuess);
+
+                if (myGuess > randomNumber) {
+                    $("#guessStatus").html("สูงเกิน");
+                } else if (myGuess < randomNumber) {
+                    $("#guessStatus").html("ต่ำเกิน");
+                } else {
+                    $("#guessStatus").html('<strong style="color: red;">ถูกต้อง!!</strong>');
+                }
+            });
+
+            $("input[name='backgroundRadio']").on("change", function () {
+                var selectedColor = $("input[name='backgroundRadio']:checked").val();
+                $("body").css("background-color", selectedColor);
+            });
+        });
+    </script>
+</body>
+</html>
